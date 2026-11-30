@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chetan Singh</title>
+<meta name="description" content="Chetan Singh, EarlyDoc Research Fellow, Department of Mathematics, IIT Delhi. High-order numerical methods for hyperbolic PDEs.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* VOICE   formal academic homepage, calm and precise
+   IDEA    a preprint: author block in a fixed margin, figures and numbered sections in the reading column
+   PICTURE two Kelvin-Helmholtz movies side by side (CGL vs GLM-CGL, isotropic case) at the top of the column
+   COLOUR  Chetan's theme: cool grey ground, white surfaces, deep teal accent; teal-on-night in dark mode
+   TYPE    Newsreader (display) + IBM Plex Sans (text) + IBM Plex Mono (labels)
+   LAYOUT  sticky left sidebar (photo, name, position, contact, section links) beside one reading column; stacks below 860px */
+:root{color-scheme:light dark;
+--bg:light-dark(#f6f7f9,#11161c);
+--surface:light-dark(#ffffff,#18202a);
+--ink:light-dark(#16202b,#e6ebf0);
+--muted:light-dark(#56636f,#9aa7b3);
+--line:light-dark(#d9dee4,#2a3542);
+--accent:light-dark(#1f5f7a,#7cc1dc);
+--accent-soft:light-dark(#e3eef3,#1c2f3a);
+--frame:#0b141b;
+--display:"Newsreader",Georgia,"Times New Roman",serif;
+--body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+--mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--body);overflow-x:clip}
+a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:3px}
+a:focus-visible,button:focus-visible,summary:focus-visible,label:focus-within{outline:2px solid var(--accent);outline-offset:2px;border-radius:3px}
+img{max-width:100%}
+.shell{max-width:1180px;margin:0 auto;padding:48px max(4vw,16px) 64px;display:grid;grid-template-columns:280px minmax(0,1fr);gap:56px}
+aside{position:sticky;top:32px;align-self:start;max-height:calc(100vh - 64px);overflow-y:auto;display:grid;gap:24px;padding-right:4px}
+.avatar{position:relative;width:220px;height:220px;border-radius:50%;overflow:hidden;background:var(--accent-soft);border:1px solid var(--line);display:grid;place-items:center;margin-bottom:16px}
+.avatar span{font:500 52px/1 var(--display);color:var(--accent)}
+.avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.name{font:500 2.6rem/1.05 var(--display);letter-spacing:-.01em;margin:0}
+.role{color:var(--muted);margin:8px 0 0;font-size:.95rem}
+.contact{display:grid;gap:10px;font-size:.9rem}
+.lbl{display:block;font:500 .7rem var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.copy{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.copy span{overflow-wrap:anywhere}
+.btn{font:500 .7rem var(--mono);text-transform:uppercase;letter-spacing:.06em;background:transparent;color:var(--accent);border:1px solid var(--line);border-radius:4px;padding:3px 8px;cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.profiles{display:grid;gap:2px}
+nav{display:grid;gap:2px;border-top:1px solid var(--line);padding-top:16px}
+nav a{color:var(--muted);text-decoration:none;font-size:.92rem;padding:3px 0 3px 10px;border-left:2px solid transparent}
+nav a:hover{color:var(--accent)}
+nav a[aria-current]{color:var(--ink);border-left-color:var(--accent)}
+main{display:grid;gap:52px}
+section{display:grid;gap:18px;scroll-margin-top:24px}
+.plate{background:#ffffff;border:1px solid var(--line);border-radius:6px;padding:18px 18px 16px;max-width:860px;width:100%;margin:0 auto}
+.movies{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.movie{margin:0}
+.frame{position:relative;aspect-ratio:728/940;background:#ffffff}
+.frame video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#ffffff;cursor:pointer}
+.empty{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px;text-align:center;color:#c4d3dc;font-size:.85rem;background:radial-gradient(120% 90% at 50% 40%,#173a4a 0%,var(--frame) 72%);border-radius:4px}
+.movie.missing .empty{display:flex}
+.movie.missing video{visibility:hidden}
+.empty svg{width:44px;height:44px}
+.empty code{font:.78rem var(--mono);color:#fff;overflow-wrap:anywhere}
+.pick{position:relative;display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border:1px solid rgba(255,255,255,.3);border-radius:999px;color:#fff;font:500 .8rem var(--body);cursor:pointer}
+.pick:hover{border-color:#7cc1dc}
+.pick input{position:absolute;width:1px;height:1px;opacity:0}
+.movie figcaption{margin-top:6px;text-align:center;font:500 .8rem var(--mono);color:#1f5f7a;letter-spacing:.02em}
+.cap{margin-top:14px;text-align:center;color:#16202b}
+.cap .ttl{font:500 1.15rem/1.3 var(--display)}
+.cap p{margin:2px auto 0;max-width:none;font-size:.92rem;color:#56636f}
+.cap a{color:#1f5f7a}
+.cap button{margin-top:10px;font:500 .7rem var(--mono);text-transform:uppercase;letter-spacing:.06em;background:transparent;color:#1f5f7a;border:1px solid #d9dee4;border-radius:4px;padding:0 12px;min-height:34px;cursor:pointer}
+.cap button:hover{border-color:#1f5f7a}
+h2{font:500 .78rem var(--mono);text-transform:uppercase;letter-spacing:.12em;color:var(--accent);margin:0;padding-bottom:10px;border-bottom:1px solid var(--line)}
+h3{font:600 .95rem var(--body);margin:6px 0 0;color:var(--muted)}
+p{margin:0;max-width:68ch}
+.lead{font:400 1.45rem/1.4 var(--display);max-width:34em}
+.tags{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:0}
+.tags li{background:var(--accent-soft);font-size:.86rem;padding:4px 10px;border-radius:3px}
+.rows{display:grid;gap:18px}
+.row{display:grid;grid-template-columns:9.5rem minmax(0,1fr);gap:16px}
+.when{font:.82rem var(--mono);color:var(--muted);font-variant-numeric:tabular-nums;padding-top:3px}
+.what strong{font-weight:600}
+.what .sub{font-size:.92rem;color:var(--muted)}
+.what ul{margin:6px 0 0;padding-left:1.1rem;font-size:.93rem}
+.kind{font:500 .7rem var(--mono);text-transform:uppercase;letter-spacing:.06em;border:1px solid var(--line);border-radius:3px;padding:1px 6px;margin-left:6px;color:var(--accent);white-space:nowrap}
+.tools{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.tools .btn{min-height:36px;padding:0 12px}
+.acc{display:grid}
+details{border-top:1px solid var(--line)}
+details:first-child{border-top:0}
+summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:9.5rem minmax(0,1fr) 20px;gap:4px 16px;padding:12px 0;min-height:44px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";color:var(--muted);font-size:1.2rem;line-height:1;text-align:right}
+details[open] summary::after{content:"\2212"}
+details>div{padding:0 0 14px calc(9.5rem + 16px);font-size:.93rem}
+details>div ul{margin:0;padding-left:1.1rem}
+details>div ul ul{margin-top:4px}
+ol.pubs{list-style:none;padding:0;margin:0;display:grid;gap:22px}
+ol.pubs li{display:grid;grid-template-columns:2.6rem minmax(0,1fr);gap:4px 12px}
+ol.pubs li::before{content:attr(data-n);font:.85rem var(--mono);color:var(--muted);padding-top:3px}
+.ptitle{font:500 1.15rem/1.35 var(--display)}
+.pauth{font-size:.92rem;color:var(--muted)}
+.pauth b{color:var(--ink);font-weight:600}
+.pvenue{font-size:.92rem}
+.plinks{display:flex;flex-wrap:wrap;gap:4px 14px;font:500 .82rem var(--mono);margin-top:2px}
+.status{font:500 .72rem var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--accent)}
+.pdf{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;margin-top:10px;border:1px solid var(--accent);border-radius:999px;font-weight:600;font-size:.92rem;text-decoration:none;background:var(--surface)}
+.pdf:hover{background:var(--accent-soft)}
+footer{color:var(--muted);font-size:.82rem;border-top:1px solid var(--line);padding-top:16px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 24px}
+@media(max-width:860px){
+.shell{grid-template-columns:minmax(0,1fr);gap:40px;padding-top:32px}
+aside{position:static;max-height:none;overflow:visible}
+nav{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+}
+@media(max-width:640px){
+.plate{padding:10px 10px 12px}
+.movies{gap:4px}
+.row{grid-template-columns:minmax(0,1fr);gap:2px}
+summary{grid-template-columns:minmax(0,1fr) 20px}
+summary .when{grid-column:1}
+summary .what{grid-column:1}
+summary::after{grid-column:2;grid-row:1}
+details>div{padding-left:0}
+.lead{font-size:1.25rem}
+.name{font-size:2.2rem}
+}
+.department-link {
+    text-decoration: none;
+}
+
+.department-link:hover {
+    text-decoration: none;
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="shell">
+<aside>
+  <div>
+    <!-- Put your photo next to this file as profilepicture.jpg; the initials show until then. -->
+    <div class="avatar" aria-hidden="true"><span>CS</span><img id="photo" src="Chetan.jpg" alt=""></div>
+    <h1 class="name">Chetan Singh</h1>
+    <p class="role">EarlyDoc Research Fellow, Department of Mathematics<br>Indian Institute of Technology Delhi</p>
+  </div>
+  <div class="contact">
+    <div><span class="lbl">Email</span><div class="copy"><span id="em1">maz218518@iitd.ac.in</span><button class="btn" type="button" data-copy="em1">Copy</button></div></div>
+    <div><span class="lbl">Alternate</span><div class="copy"><span id="em2">chetansingh9956@gmail.com</span><button class="btn" type="button" data-copy="em2">Copy</button></div></div>
+    <div><span class="lbl">Profiles</span><div class="profiles">
+      <a href="https://scholar.google.com/citations?hl=en&amp;user=aYB3Z6wAAAAJ">Google Scholar</a>
+      <a href="https://www.researchgate.net/profile/Chetan-Singh-21?ev=hdr_xprf">Researchgate</a>
+      <a href="https://orcid.org/0009-0002-6822-8696">ORCID: 0009-0002-6822-8696</a>
+    </div></div>
+    <div><span class="lbl">Address</span>Department of Mathematics, Indian Institute of Technology Delhi, Hauz Khas, New Delhi 110016, India</div>
+    <div><span class="lbl">Languages</span>Hindi, English</div>
+  </div>
+  <nav aria-label="Sections">
+    <a href="#about">About</a>
+    <a href="#experience">Experience &amp; education</a>
+    <a href="#Education">Education</a>
+    <a href="#research">Research interests</a>
+    <a href="#publications">Publications</a>
+    <a href="#masters-thesis">Master's thesis</a>
+    <a href="#teaching">Teaching</a>
+    <a href="#conferences">Conferences</a>
+    <a href="#workshops">Workshops</a>
+    <a href="#awards">Awards</a>
+    <a href="#skills">Skills</a>
+  </nav>
+</aside>
+
+<main>
+<section id="about">
+  <h2>About me</h2>
+  <p>I am an EarlyDoc Research Fellow in the <a href="https://maths.iitd.ac.in/" class="department-link">Department of Mathematics</a> at the <a href="https://home.iitd.ac.in/" class="department-link">Indian Institute of Technology Delhi</a>, where I also completed my Ph.D. under the supervision of <a href="https://hkkaushik.github.io/" class="department-link">Prof. Harish Kumar</a>. I defended my thesis, <i>Numerical Approximations of Non-conservative Hyperbolic PDEs Arising in Plasma Flows and Non-Equilibrium Hydrodynamics</i>, on 21 October 2026.</p>
+
+<p>I design and analyse high-order numerical schemes for hyperbolic PDEs, including entropy-stable schemes, alternative finite-difference WENO schemes, discontinuous Galerkin methods and constraint-preserving methods. My work focuses on non-conservative hyperbolic systems such as the Chew, Goldberger &amp; Low (CGL) equations for anisotropic plasma flows and the one-fluid two-temperature Euler equations of non-equilibrium hydrodynamics. At present, I am working on numerical schemes for thin film flow models, a three-temperature model and the CGL system.</p>
+</section>
+
+<!-- Movies: the two MP4 files sit next to this file. To swap a movie, replace the file
+     or change its src. Both play together on a loop; click either one to pause or resume. -->
+<section id="simulations" aria-label="Simulations">
+  <h2>Simulations</h2>
+  <figure class="plate" style="margin:0 auto">
+    <div class="movies">
+      <figure class="movie">
+        <div class="frame"><video src="MHD_without_glm.mp4" autoplay muted loop playsinline preload="auto" title="Click to pause or play"></video><div class="empty"></div></div>
+        <figcaption>Isotropic CGL</figcaption>
+      </figure>
+      <figure class="movie">
+        <div class="frame"><video src="MHD_with_glm.mp4" autoplay muted loop playsinline preload="auto" title="Click to pause or play"></video><div class="empty"></div></div>
+        <figcaption>Isotropic GLM-CGL</figcaption>
+      </figure>
+    </div>
+    <figcaption class="cap">
+      <div class="ttl">Kelvin–Helmholtz instability</div>
+      <p>More details about the setup and scheme can be found <a href="https://www.sciencedirect.com/science/article/pii/S0898122126004013">here</a>.</p>
+      <button type="button" id="play-both">Pause</button>
+    </figcaption>
+  </figure>
+</section>
+
+<section id="experience">
+  <h2>Experience &amp; education</h2>
+  <div class="tools"><h3>Professional experience</h3><button class="btn" type="button" id="toggle-all">Close all</button></div>
+  <div class="acc">
+    <details open>
+      <summary><span class="when">Oct 2026 – present</span><span class="what"><strong>EarlyDoc Research Fellow (Full Time)</strong>, <a href="https://maths.iitd.ac.in/" class="department-link">Department of Mathematics</a>, <a href="https://home.iitd.ac.in/" class="department-link">IIT Delhi, India</a></span></summary>
+      <div><ul>
+        <li>Working as an EarlyDoc Research Fellow.</li>
+        <li>Teaching assistant for <a href="https://maths.iitd.ac.in/corecourses/39" class="department-link">Computational Methods for Differential Equations (MTL-712/7012)</a>.</li>
+      </ul></div>
+    </details>
+    <details open>
+      <summary><span class="when">Jan 2023 – Oct 2026</span><span class="what"><strong>Teaching Assistant (Full Time)</strong>, <a href="https://maths.iitd.ac.in/" class="department-link">Department of Mathematics</a>, <a href="https://home.iitd.ac.in/" class="department-link">IIT Delhi, India</a></span></summary>
+      <div><ul>
+        <li>Teaching assistant for the following courses in the Department of Mathematics, IIT Delhi:
+          <ul>
+            <li><a href="https://maths.iitd.ac.in/corecourses/39" class="department-link">Computational Methods for Differential Equations (MTL-712/7012)</a>: August–October 2026</li>
+            <li><a href="https://maths.iitd.ac.in/corecourses/33" class="department-link">Numerical Analysis (MTL-509)</a>: January–May 2026</li>
+            <li><a href="https://maths.iitd.ac.in/corecourses/9" class="department-link">Mathematics-II: Linear Algebra and Differential Equations (MTL-101)</a>: summer semester, May–July 2025</li>
+            <li><a href="https://maths.iitd.ac.in/corecourses/19" class="department-link">Computing Laboratory (MTP-290)</a>: January–May 2025</li>	
+            <li><a href="https://maths.iitd.ac.in/corecourses/15" class="department-link">Numerical Methods and Computations (MTL-107)</a>: January–May 2023, August–November 2023, January–May 2024 and August–November 2024</li>
+          </ul>
+        </li>
+      </ul></div>
+    </details>
+    <details open>
+      <summary><span class="when">Aug 2025 – Jan 2026</span><span class="what"><strong>Instructional and Research Associate (Full Time)</strong>, <a href="https://iitdabudhabi.ac.ae/" class="department-link">IIT Delhi – Abu Dhabi</a>, UAE</span></summary>
+      <div><ul><li>Teaching assistant for the undergraduate course Calculus (AMTL1001), August–December 2025.</li></ul></div>
+    </details>
+    <details open>
+      <summary><span class="when">Mar – May 2025</span><span class="what"><strong>Visiting Research Scholar (Full Time)</strong>, <a href="https://physics.nd.edu/" class="department-link">Department of Physics and Astronomy, University of Notre Dame</a>, Indiana, USA</span></summary>
+      <div><ul><li>Visited <a href="https://physics.nd.edu/people/dinshaw-balsara/" class="department-link">Prof. Dinshaw S. Balsara's</a> lab at the University of Notre Dame, March–May 2025.</li></ul></div>
+    </details>
+    <details open>
+      <summary><span class="when">Jun – Oct 2024</span><span class="what"><strong>Visiting Researcher (Full Time)</strong>, <a href="https://physics.nd.edu/" class="department-link">Department of Physics and Astronomy, University of Notre Dame</a>, Indiana, USA</span></summary>
+      <div><ul><li>Visited <a href="https://physics.nd.edu/people/dinshaw-balsara/" class="department-link">Prof. Dinshaw S. Balsara's</a> lab, June–October 2024, and worked on constraint-preserving numerical methods for hyperbolic systems.</li></ul></div>
+    </details>
+    <details open>
+      <summary><span class="when">Aug 2021 – Dec 2022</span><span class="what"><strong>Mathematics Tutor (Part Time)</strong>, <a href="https://askfilo.com/in" class="department-link">Filo</a></span></summary>
+      <div><ul>
+        <li>Worked part-time as a mathematics tutor at Filo.</li>
+        <li>Certificate of Appreciation for completing 500+ positive sessions as a Filo tutor (October 2021).</li>
+        <li>Certificate of Appreciation for completing 750+ positive sessions as a Filo tutor (September 2021).</li>
+        <li>Certificate of Appreciation for outstanding performance in the Filolympics as a Filo tutor (September 2021).</li>
+      </ul></div>
+    </details>
+  </div>
+</section>
+
+<section id="education">
+  <h2>Education</h2>
+  <div class="acc">
+    <details open>
+      <summary><span class="when">Jan 2022 – Oct 2026</span><span class="what"><strong>Ph.D. in Mathematics</strong>, <a href="https://home.iitd.ac.in/" class="department-link">Indian Institute of Technology Delhi</a>, India</span></summary>
+      <div><ul>
+        <li>Supervisor: <a href="https://hkkaushik.github.io/" class="department-link">Prof. Harish Kumar</a></li>
+        <li>Thesis: <i>Numerical Approximations of Non-conservative Hyperbolic PDEs Arising in Plasma Flows and Non-Equilibrium Hydrodynamics</i></li>
+        <li>Defended 21 October 2026</li>
+        <li>CGPA during course work of Ph.D.: 8.5/10.0</li>
+      </ul></div>
+    </details>
+    <details open>
+      <summary><span class="when">2019 – 2021</span><span class="what"><strong>M.Sc. in Mathematics &amp; Computing</strong>, <a href="https://www.iith.ac.in/" class="department-link">Indian Institute of Technology Hyderabad</a>, India</span></summary>
+      
+      <div><ul>
+      <li>CGPA: 8.29/10.0</li>
+      <li>Master's thesis: <i>Topological Data Analysis: An Overview</i>; see <a href="#masters-thesis">Master's thesis</a>.</li></ul></div>
+    </details>
+    <details open>
+      <summary><span class="when">2015 – 2018</span><span class="what"><strong>B.Sc. in Mathematics &amp; Statistics</strong>, <a href="https://www.npgc.in/" class="department-link">National P. G. College (University of Lucknow)</a>, Lucknow, India</span></summary>
+      <div><ul><li>CGPA: 7.9/10.0</li></ul></div>
+    </details>
+    <details open>
+      <summary><span class="when">2014</span><span class="what"><strong>Intermediate</strong>, <a href="https://www.skdacademia.org/" class="department-link">SKD Academy Inter College, UP Board</a>, Lucknow, India</span></summary>
+      <div><ul><li>Percentage: 85.2%.</li></ul></div>
+    </details>
+    <details open>
+      <summary><span class="when">2012</span><span class="what"><strong>High School</strong>, <a href="https://www.skdacademia.org/" class="department-link">SKD Academy Inter College, UP Board</a>, Lucknow, India</span></summary>
+      <div><ul><li>Percentage: 82.5%.</li></ul></div>
+    </details>
+  </div>
+</section>
+
+<section id="research">
+  <h2>Research interests</h2>
+  <ul class="tags">
+    <li>Hyperbolic conservation laws</li>
+    <li>Conservative &amp; non-conservative hyperbolic systems</li>
+    <li>Entropy analysis of hyperbolic PDEs</li>
+    <li>Entropy stable numerical schemes</li>
+    <li>Efficient alternative finite difference WENO schemes</li>
+    <li>Discontinuous Galerkin methods</li>
+    <li>Constraint preserving higher-order schemes</li>
+    <li>Plasma flow models (CGL, MHD, RMHD)</li>
+    <li>Non-equilibrium hydrodynamics</li>
+    <li>Thin film flows</li>
+  </ul>
+</section>
+
+<section id="publications">
+  <h2>Publications</h2>
+  <h3>Journal articles</h3>
+  <ol class="pubs">
+    <li data-n="[4]"><div>
+      <div class="ptitle">Entropy stable numerical schemes for divergence diminishing Chew, Goldberger &amp; Low equations for plasma flows</div>
+      <div class="pauth"><b>Chetan Singh</b>, Harish Kumar, Deepak Bhoriya and Dinshaw S. Balsara</div>
+      <div class="pvenue"><i>Computers &amp; Mathematics with Applications</i> 223, 1–41 (2026)</div>
+      <div class="plinks"><a href="https://doi.org/10.1016/j.camwa.2026.09.016">DOI</a></div>
+    </div></li>
+    <li data-n="[3]"><div>
+      <div class="ptitle">Physical constraint preserving higher-order finite volume schemes for divergence-free astrophysical MHD and RMHD</div>
+      <div class="pauth">Dinshaw S. Balsara, Deepak Bhoriya, <b>Chetan Singh</b>, Harish Kumar, Roger Käppeli and Federico Gatti</div>
+      <div class="pvenue"><i>The Astrophysical Journal</i> 988, 134 (2025)</div>
+      <div class="plinks"><a href="https://doi.org/10.3847/1538-4357/ade397">DOI</a></div>
+    </div></li>
+    <li data-n="[2]"><div>
+      <div class="ptitle">Chew, Goldberger &amp; Low equations: eigensystem analysis and applications to one-dimensional test problems</div>
+      <div class="pauth"><b>Chetan Singh</b>, Deepak Bhoriya, Anshu Yadav, Harish Kumar and Dinshaw S. Balsara</div>
+      <div class="pvenue"><i>Computers &amp; Mathematics with Applications</i> 188, 195–220 (2025)</div>
+      <div class="plinks"><a href="https://doi.org/10.1016/j.camwa.2025.04.008">DOI</a></div>
+    </div></li>
+    <li data-n="[1]"><div>
+      <div class="ptitle">Entropy Stable Finite Difference Schemes for Chew, Goldberger and Low Anisotropic Plasma Flow Equations</div>
+      <div class="pauth"><b>Chetan Singh</b>, Anshu Yadav, Deepak Bhoriya, Harish Kumar and Dinshaw S. Balsara</div>
+      <div class="pvenue"><i>Journal of Scientific Computing</i> 102, 51 (2025)</div>
+      <div class="plinks"><a href="https://doi.org/10.1007/s10915-024-02763-3">DOI</a></div>
+    </div></li>
+  </ol>
+  <h3>Submitted and in preparation</h3>
+  <ol class="pubs">
+    <li data-n="[P3]"><div>
+      <div class="ptitle">Entropy dissipative high order schemes for a hyperbolic model of two-layer thin film flow</div>
+      <div class="pauth">Rahul Barthwal, Philipp Öffner, <b>Chetan Singh</b> and Jan Zawallich</div>
+      <div class="pvenue"><a href="https://arxiv.org/abs/2610.02059">arXiv:2610.02059</a> (2026) · <span class="status">Submitted</span></div>
+    </div></li>
+    <li data-n="[P2]"><div>
+      <div class="ptitle">Entropy stable finite difference schemes for one-fluid two-temperature Euler non-equilibrium hydrodynamics</div>
+      <div class="pauth"><b>Chetan Singh</b> and Harish Kumar</div>
+      <div class="pvenue"><a href="https://arxiv.org/abs/2605.15616">arXiv:2605.15616</a> (2026) · <span class="status">Submitted</span></div>
+    </div></li>
+    <li data-n="[P1]"><div>
+      <div class="ptitle">Two-stage fourth-order DG method based on the GRP solver for the TLTFF model with a perfectly soluble anti-surfactant</div>
+      <div class="pauth">Rahul Barthwal, <b>Chetan Singh</b> and Yue Wang</div>
+      <div class="pvenue"><span class="status">In preparation</span></div>
+    </div></li>
+  </ol>
+</section>
+
+<section id="masters-thesis">
+  <h2>Master's thesis</h2>
+  <div class="rows">
+    <div class="row"><div class="when">Jun 2020 – Jun 2021</div><div class="what">
+      <div class="ptitle">Topological Data Analysis: An Overview</div>
+      <div class="sub"><a href="https://www.iith.ac.in/" class="department-link">Indian Institute of Technology Hyderabad</a>, India</div>
+      <div class="sub">Supervisor: <a href="https://sites.google.com/site/chnarasimhakumar/home" class="department-link"> Prof. Venkata Ganapathi Narasimha Kumar Ch</a>.</div>
+      <p style="margin-top:8px">In this project, I studied homology theory for simplicial complex, singular homology theory and cohomology. Then, in the later part of the project, I also studied various data analysis methods like mapper, persistence, and multidimensional persistence.</p>
+      <!-- Upload the thesis next to this file with this exact name, or change the href. -->
+      <a class="pdf" href="Topological Data Analysis An Overview.pdf">Thesis (PDF)</a>
+    </div></div>
+  </div>
+</section>
+
+<section id="teaching">
+  <h2>Teaching</h2>
+  <p>Teaching assistant, Department of Mathematics, IIT Delhi, unless noted.</p>
+  <div class="rows">
+    <div class="row"><div class="when">Aug 2026 – present</div><div class="what"><strong>MTL712/7012</strong> Computational Methods for Differential Equations</div></div>
+    <div class="row"><div class="when">Jan – May 2026</div><div class="what"><strong>MTL509</strong> Numerical Analysis</div></div>
+    <div class="row"><div class="when">Aug – Dec 2025</div><div class="what"><strong>AMTL1001</strong> Calculus <span class="sub">(IIT Delhi – Abu Dhabi)</span></div></div>
+    <div class="row"><div class="when">May – Jul 2025</div><div class="what"><strong>MTL101</strong> Mathematics-II: Linear Algebra and Differential Equations <span class="sub">(summer semester)</span></div></div>
+    <div class="row"><div class="when">Jan – May 2025</div><div class="what"><strong>MTP290</strong> Computing Laboratory</div></div>
+    <div class="row"><div class="when">2023 – 2024</div><div class="what"><strong>MTL107</strong> Numerical Methods and Computations <span class="sub">(four semesters: Jan–May and Aug–Nov, 2023 and 2024)</span></div></div>
+  </div>
+</section>
+
+<section id="conferences">
+  <h2>Conferences</h2>
+  <div class="rows">
+    <div class="row"><div class="when">6–8 Jul 2026</div><div class="what"><strong><a href="https://sites.google.com/view/raam2026/" class="department-link">The 4th International Conference on Recent Advances in Applied Mathematics (RAAM 2026)</a></strong>, Department of Mathematics, IIT Hyderabad, India <span class="kind">Contributed talk · Offline</span><div class="sub"><i>Entropy stable numerical schemes for divergence diminishing Chew, Goldberger &amp; Low equations for plasma flows</i></div></div></div>
+    <div class="row"><div class="when">2–5 Jul 2026</div><div class="what"><strong><a href="https://sites.google.com/view/rms2026/home" class="department-link">41st Annual Conference of The Ramanujan Mathematical Society (RMS 2026)</a></strong>, School of Basic Sciences, Humanities and Management, Manipal Institute of Technology Bengaluru, India <span class="kind">Symposium talk · Offline</span><div class="sub"><i>Entropy stable finite difference schemes for one-fluid two-temperature Euler non-equilibrium hydrodynamics</i></div></div></div>
+    <div class="row"><div class="when">25–29 May 2026</div><div class="what"><strong><a href="https://www.hyp2026.uni-stuttgart.de/" class="department-link">The 20th International Conference on Hyperbolic Problems: Theory, Numerics and Applications (HYP2026)</a></strong>, University of Stuttgart, Germany <span class="kind">Contributed talk · Offline</span><div class="sub"><i>Entropy stable numerical schemes for divergence diminishing Chew, Goldberger &amp; Low equations for plasma flows</i></div></div></div>
+    <div class="row"><div class="when">15–17 Dec 2025</div><div class="what"><strong><a href="https://www.aims2025.com/" class="department-link">International Conference on AI and Materials for Sustainability (AIMS-2025)</a></strong>, Fairmont Bab Al Bahr, Abu Dhabi, UAE, organized by IIT Delhi – Abu Dhabi <span class="kind">Poster · Offline</span><div class="sub"><i>Chew, Goldberger &amp; Low equations: eigensystem analysis and applications to one-dimensional test problems</i></div></div></div>
+    <div class="row"><div class="when">8–11 Dec 2025</div><div class="what"><strong><a href="https://conference.iisertvm.ac.in/lacam-25/" class="department-link">Latest Advances in Computational and Applied Mathematics-2025 (LACAM-25)</a></strong>, IISER Thiruvananthapuram, Kerala, India <span class="kind">Contributed talk · Offline</span><div class="sub"><i>Chew, Goldberger &amp; Low equations: eigensystem analysis and applications to one-dimensional test problems</i></div></div></div>
+    <div class="row"><div class="when">9–13 Jun 2025</div><div class="what"><strong><a href="https://numhyp25.sciencesconf.org/?lang=en" class="department-link">numhyp25: Numerical Methods for Hyperbolic Problems</a></strong>, Darmstadtium, Darmstadt, Germany <span class="kind">Poster · Offline</span><div class="sub"><i>Entropy stable finite difference schemes for Chew, Goldberger &amp; Low anisotropic plasma flow equations</i></div></div></div>
+    <div class="row"><div class="when">27–29 Dec 2024</div><div class="what"><strong><a href="https://rms2024.christuniversity.in/" class="department-link">39th Annual Conference of The Ramanujan Mathematical Society (RMS 2024)</a></strong>, Christ (Deemed to be University), Bengaluru, India <span class="kind">Contributed talk · Offline</span><div class="sub"><i>Entropy stable finite difference schemes for Chew, Goldberger &amp; Low anisotropic plasma flow equations</i></div></div></div>
+  </div>
+</section>
+
+<section id="workshops">
+  <h2>Workshops</h2>
+  <div class="rows">
+    <div class="row"><div class="when">7–8 Jun 2024</div><div class="what"><strong><a href="https://ccds.iitkgp.ac.in/UKI.pdf" class="department-link">First UK–India Online OpenFOAM Symposium</a></strong>, organised by University of Birmingham &amp; IIT Kharagpur <span class="kind">Online</span></div></div>
+    <div class="row"><div class="when">4–15 Dec 2023</div><div class="what"><strong><a href="https://www.atmschools.org/school/2023/NCMW/fvsmhp" class="department-link">NCM Workshop on Finite Volume and Spectral Methods for Hyperbolic Problems</a></strong>, organised by TIFR Centre for Applicable Mathematics, Bengaluru, India <span class="kind">In person</span></div></div>
+    <div class="row"><div class="when">17–20 May 2022</div><div class="what"><strong><a href="https://www.me.iitb.ac.in/~sgopalak/nsmhpccfd2022/" class="department-link">NSM Workshop on High-Performance Computing (HPC) for Computational Fluid Dynamics (CFD)</a></strong>, organised by IIT Bombay &amp; C-DAC <span class="kind">Online</span></div></div>
+  </div>
+</section>
+
+<section id="awards">
+  <h2>Awards &amp; scholastic achievements</h2>
+  <div class="rows">
+    <div class="row"><div class="when">2026</div><div class="what"><strong>Research Excellence Travel Award</strong>, Promotional Fund of the Industrial Research &amp; Development Unit, IIT Delhi, to attend HYP2026, Stuttgart</div></div>
+    <div class="row"><div class="when">2025</div><div class="what"><strong>Research Scholar Travel Award</strong>, Research Promotion Fund, IIT Delhi, to attend numhyp25, Darmstadt</div></div>
+    <div class="row"><div class="when">2019 – 2020</div><div class="what"><strong><a href="https://iith.ac.in/academics/scholarshipFAQ/" class="department-link">Merit-cum-Means Scholarship</a></strong>, M.Sc., IIT Hyderabad</div></div>
+    <div class="row"><div class="when">2019</div><div class="what">All India Rank 249 in <strong><a href="https://jam.iitr.ac.in/" class="department-link">IIT JAM</a></strong> in Mathematics</div></div>
+    <div class="row"><div class="when">2015</div><div class="what"><strong>Rank 86</strong>, National P. G. College B.Sc. entrance examination</div></div>
+  </div>
+</section>
+
+
+<section id="skills">
+  <h2>Technical skills</h2>
+  <div class="rows">
+    <div class="row"><div class="when">Programming</div><div class="what">C, C++, Fortran, Python</div></div>
+    <div class="row"><div class="when">Parallel computing</div><div class="what">Open MPI, PETSc</div></div>
+    <div class="row"><div class="when">Tools</div><div class="what">LaTeX, Mathematica, Microsoft Office</div></div>
+    <div class="row"><div class="when">Operating systems</div><div class="what">Linux, Windows</div></div>
+  </div>
+</section>
+
+<footer><span>© 2026 Chetan Singh · Department of Mathematics, IIT Delhi</span><span>Last updated November 2026</span></footer>
+</main>
+</div>
+
+<script>
+{
+  const img = document.getElementById('photo');
+  const dropImg = () => img.remove();
+  if (img.complete && !img.naturalWidth) dropImg(); else img.addEventListener('error', dropImg);
+
+  document.querySelectorAll('[data-copy]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const el = document.getElementById(btn.dataset.copy);
+      const done = () => { btn.textContent = 'Copied'; setTimeout(() => { btn.textContent = 'Copy'; }, 1500); };
+      const fallback = () => { const r = document.createRange(); r.selectNodeContents(el); const s = getSelection(); s.removeAllRanges(); s.addRange(r); };
+      try { navigator.clipboard.writeText(el.textContent).then(done, fallback); } catch (e) { fallback(); }
+    });
+  });
+
+  const toggle = document.getElementById('toggle-all');
+  const items = [...document.querySelectorAll('#experience details')];
+  const sync = () => { toggle.textContent = items.some(d => d.open) ? 'Close all' : 'Open all'; };
+  toggle.addEventListener('click', () => { const open = !items.some(d => d.open); items.forEach(d => { d.open = open; }); sync(); });
+  items.forEach(d => d.addEventListener('toggle', sync));
+
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const icon = '<svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="20" fill="none" stroke="#7cc1dc" stroke-width="1.5"/><path d="M18 14l12 8-12 8z" fill="#7cc1dc"/></svg>';
+  const cards = [...document.querySelectorAll('.movie')];
+  const vids = cards.map(c => c.querySelector('video'));
+  const btn = document.getElementById('play-both');
+  const ready = c => !c.classList.contains('missing');
+  let wantPlay = !reduce, inView = true;
+  const live = () => vids.filter((v, i) => ready(cards[i]));
+  const apply = () => {
+    const go = wantPlay && inView;
+    live().forEach(v => { if (go) v.play().catch(() => {}); else v.pause(); });
+    btn.textContent = wantPlay ? 'Pause' : 'Play';
+  };
+  if (reduce) vids.forEach(v => { v.removeAttribute('autoplay'); v.pause(); });
+  cards.forEach((card, i) => {
+    const v = vids[i];
+    const box = card.querySelector('.empty');
+    box.innerHTML = icon + '<div>Add <code></code> to the site folder</div><label class="pick">Preview an MP4<input type="file" accept="video/mp4,video/*" id="pick-' + i + '"></label>';
+    box.querySelector('code').textContent = v.getAttribute('src');
+    const markMissing = () => card.classList.add('missing');
+    v.addEventListener('error', markMissing);
+    if (v.error || v.networkState === 3) markMissing();
+    box.querySelector('input').addEventListener('change', ev => {
+      const f = ev.target.files && ev.target.files[0];
+      if (!f) return;
+      v.removeEventListener('error', markMissing);
+      v.src = URL.createObjectURL(f);
+      card.classList.remove('missing');
+      vids.forEach(x => { x.currentTime = 0; });
+      apply();
+    });
+    v.addEventListener('click', () => { wantPlay = !wantPlay; apply(); });
+  });
+  // keep the right movie in step with the left one
+  vids[0].addEventListener('timeupdate', () => {
+    const a = vids[0], b = vids[1];
+    if (!ready(cards[1]) || b.paused !== a.paused) return;
+    if (Math.abs(b.currentTime - a.currentTime) > 0.12) b.currentTime = a.currentTime;
+  });
+  btn.addEventListener('click', () => { wantPlay = !wantPlay; apply(); });
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => { inView = e.isIntersecting; apply(); });
+  }, { threshold: 0.2 });
+  io.observe(document.getElementById('simulations'));
+  apply();
+
+  const links = [...document.querySelectorAll('nav a')];
+  const spy = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      links.forEach(a => a.toggleAttribute('aria-current', a.getAttribute('href') === '#' + e.target.id));
+    });
+  }, { rootMargin: '-20% 0px -70% 0px' });
+  document.querySelectorAll('main section').forEach(s => spy.observe(s));
+}
+</script>
+</body>
+</html>
